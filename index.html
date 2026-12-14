@@ -241,6 +241,35 @@
   </style>
 </head>
 <body>
+<!-- 📅 每日官網打卡提醒彈出視窗（原版金色按鈕＋勾選框樣式） -->
+<div id="checkinModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#131c31; border:1px solid #fbbf24; border-radius:16px; max-width:360px; width:100%; padding:22px 18px; box-shadow:0 12px 32px rgba(0,0,0,0.7); text-align:center;">
+    <h3 style="margin:0 0 12px 0; color:#fbbf24; font-size:1.15rem; display:flex; align-items:center; justify-content:center; gap:6px;">
+      <span>📅</span>
+      <span class="lang-zh">每日官網打卡提醒</span>
+      <span class="lang-ja" style="display:none;">毎日公式サイト打卡通知</span>
+    </h3>
+    <p style="margin:0 0 16px 0; font-size:0.88rem; color:#e2e8f0; line-height:1.6;">
+      <span class="lang-zh">今天還沒領取官網每日打卡獎勵嗎？（官網打卡為台灣 00:00 重置，點擊下方按鈕前往打卡！）</span>
+      <span class="lang-ja" style="display:none;">本日の公式サイト打卡報酬は受け取りましたか？（台湾 00:00 リセット、下のボタンから移動！）</span>
+    </p>
+    <a href="https://gamermall.net" target="_blank" rel="noopener" style="display:block; background:#f59e0b; color:#0b1120; text-decoration:none; font-weight:800; padding:11px 14px; border-radius:10px; font-size:0.96rem; margin-bottom:14px;">
+      <span class="lang-zh">前往官網每日打卡 ↗</span>
+      <span class="lang-ja" style="display:none;">公式サイトへ移動して打卡 ↗</span>
+    </a>
+    <label style="cursor:pointer; display:inline-flex; align-items:center; gap:7px; font-size:0.86rem; color:#e2e8f0; margin-bottom:14px;">
+      <input type="checkbox" id="modalCheckinNoRemind" style="width:16px; height:16px; accent-color:#fbbf24;">
+      <span class="lang-zh">今日已打卡，今日不再提醒</span>
+      <span class="lang-ja" style="display:none;">本日打卡済み（今日は再表示しない）</span>
+    </label>
+    <div>
+      <button type="button" onclick="closeCheckinModal()" style="width:100%; background:#334155; border:1px solid #475569; color:#f8fafc; padding:9px 12px; border-radius:10px; font-size:0.9rem; font-weight:bold;">
+        <span class="lang-zh">關閉視窗</span>
+        <span class="lang-ja" style="display:none;">閉じる</span>
+      </button>
+    </div>
+  </div>
+</div>
 
 <div id="watermarkLayer" class="watermark-layer"></div>
 
@@ -275,6 +304,33 @@
 <main>
   <!-- ================= 第一頁（預設首頁）：重要倒數與挖礦衝刺計算機 ================= -->
   <div id="pageHome">
+    <!-- 🎯 每日官網打卡簽到提醒（台灣時間 00:00 重置） -->
+    <section style="border-color: rgba(52, 211, 153, 0.55); background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.9));">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <h2 style="color: #6ee7b7; margin:0 0 4px 0;">
+            <span class="lang-zh">🎯 每日官網打卡簽到提醒（台灣 00:00 重置）</span>
+            <span class="lang-ja" style="display:none;">🎯 毎日公式サイトログイン打卡（台湾 00:00 リセット）</span>
+          </h2>
+          <div style="font-size:0.84rem; color:#cbd5e1;">
+            <span class="lang-zh">距離今日打卡重置還剩：<b id="checkinResetCountdown" style="color:#fbbf24; font-family:monospace; font-size:0.95rem;">--:--:--</b></span>
+            <span class="lang-ja" style="display:none;">本日の打卡リセットまで：<b id="checkinResetCountdownJa" style="color:#fbbf24; font-family:monospace; font-size:0.95rem;">--:--:--</b></span>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="cursor:pointer; display:flex; align-items:center; gap:5px; background:#0f172a; border:1px solid #334155; padding:6px 10px; border-radius:8px; font-size:0.84rem; color:#6ee7b7; font-weight:bold;">
+            <input type="checkbox" id="dailyCheckinDone" onchange="toggleDailyCheckin(this.checked)" style="width:16px; height:16px; accent-color:#10b981;">
+            <span class="lang-zh">今日已打卡</span>
+            <span class="lang-ja" style="display:none;">本日打卡済</span>
+          </label>
+          <a href="https://www.gamermall.net/global/flot/recharge" target="_blank" rel="noopener" style="background:#10b981; color:#0f172a; text-decoration:none; font-weight:800; padding:7px 12px; border-radius:8px; font-size:0.85rem; white-space:nowrap;">
+            <span class="lang-zh">前往打卡 ↗</span>
+            <span class="lang-ja" style="display:none;">打卡ページへ ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- 1. 遊戲換日 ＆ 礦區重置倒數 -->
     <section style="border-color: rgba(56, 189, 248, 0.45);">
       <div class="grid-2">
@@ -904,6 +960,17 @@
     updateHub();
   }
 
+  function toggleDailyCheckin(isDone) {
+    var twNow = new Date(Date.now() + 8 * 3600000);
+    var todayDateKey = twNow.getUTCFullYear() + '-' + String(twNow.getUTCMonth() + 1).padStart(2, '0') + '-' + String(twNow.getUTCDate()).padStart(2, '0');
+    if (isDone) {
+      localStorage.setItem('gm_checkin_date', todayDateKey);
+    } else {
+      localStorage.removeItem('gm_checkin_date');
+    }
+  }
+
+
   function isJaMode() {
     return currentLang === 'ja';
   }
@@ -1019,6 +1086,25 @@
     var dM = String(Math.floor((remDaily % 3600000) / 60000)).padStart(2, '0');
     var dS = String(Math.floor((remDaily % 60000) / 1000)).padStart(2, '0');
     document.getElementById('dailyResetCountdown').textContent = dH + ':' + dM + ':' + dS;
+    // 每日官網打卡重置倒數（台灣時間 00:00 重置）
+    var checkinTarget = new Date(y + '-' + m + '-' + d + 'T00:00:00+08:00').getTime() + 24 * 3600000;
+    var remCheckin = checkinTarget - now.getTime();
+    var cH = String(Math.floor(remCheckin / 3600000)).padStart(2, '0');
+    var cM = String(Math.floor((remCheckin % 3600000) / 60000)).padStart(2, '0');
+    var cS = String(Math.floor((remCheckin % 60000) / 1000)).padStart(2, '0');
+    var cStr = cH + ':' + cM + ':' + cS;
+    var cEl = document.getElementById('checkinResetCountdown');
+    var cElJa = document.getElementById('checkinResetCountdownJa');
+    if (cEl) cEl.textContent = cStr;
+    if (cElJa) cElJa.textContent = cStr;
+
+    // 檢查今日（以台灣日期 YYYY-MM-DD 為準）是否已打卡，過 00:00 自動重置未勾選
+    var todayDateKey = y + '-' + m + '-' + d;
+    var chkBox = document.getElementById('dailyCheckinDone');
+    if (chkBox) {
+      chkBox.checked = (localStorage.getItem('gm_checkin_date') === todayDateKey);
+    }
+
     var weeklyRemainEl = document.getElementById('weeklyTodayRemain');
     if (weeklyRemainEl) weeklyRemainEl.textContent = dH + ':' + dM + ':' + dS;
 
@@ -2094,6 +2180,52 @@
     }
   };
 
+  // ===== 每日官網打卡自動彈出小視窗控制（台灣 00:00 重置） =====
+  function getTwTodayStr() {
+    var twNow = new Date(Date.now() + 8 * 3600000);
+    return twNow.getUTCFullYear() + '-' +
+           String(twNow.getUTCMonth() + 1).padStart(2, '0') + '-' +
+           String(twNow.getUTCDate()).padStart(2, '0');
+  }
+
+  function checkAndShowCheckinModal() {
+    var modal = document.getElementById('checkinModalOverlay');
+    if (!modal) return;
+    var todayStr = getTwTodayStr();
+    var doneDate = localStorage.getItem('gm_checkin_date');
+    if (doneDate !== todayStr) {
+      var box = document.getElementById('modalCheckinNoRemind');
+      if (box) box.checked = false;
+      modal.style.display = 'flex';
+    }
+  }
+
+  function closeCheckinModal() {
+    var box = document.getElementById('modalCheckinNoRemind');
+    var todayStr = getTwTodayStr();
+    if (box && box.checked) {
+      localStorage.setItem('gm_checkin_date', todayStr);
+      var topChk = document.getElementById('dailyCheckinDone');
+      if (topChk) topChk.checked = true;
+    }
+    var modal = document.getElementById('checkinModalOverlay');
+    if (modal) modal.style.display = 'none';
+  }
+
+  setTimeout(checkAndShowCheckinModal, 200);
+  setInterval(function() {
+    var todayStr = getTwTodayStr();
+    if (localStorage.getItem('gm_checkin_date') !== todayStr && window._lastCheckedDate && window._lastCheckedDate !== todayStr) {
+      checkAndShowCheckinModal();
+    }
+    window._lastCheckedDate = todayStr;
+  }, 10000);
+
+
+
 </script>
+
+
+
 </body>
 </html>
